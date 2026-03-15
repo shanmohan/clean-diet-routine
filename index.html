@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15-Day Shred Plan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a0a;color:#e0e0e0;padding-bottom:80px}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 16px;text-align:center;position:sticky;top:0;z-index:100;border-bottom:2px solid #e94560}
+.header h1{font-size:1.4em;color:#e94560;margin-bottom:4px}
+.header .subtitle{font-size:0.85em;color:#888}
+.progress-bar{background:#1a1a2e;padding:12px 16px;border-bottom:1px solid #222}
+.progress-track{background:#1a1a2e;border-radius:10px;height:20px;overflow:hidden;border:1px solid #333}
+.progress-fill{background:linear-gradient(90deg,#e94560,#0f3460);height:100%;border-radius:10px;transition:width 0.5s}
+.progress-text{text-align:center;font-size:0.8em;color:#888;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px}
+.stat{background:#1a1a2e;border-radius:10px;padding:12px;text-align:center;border:1px solid #222}
+.stat .num{font-size:1.5em;font-weight:700;color:#e94560}
+.stat .label{font-size:0.7em;color:#888;margin-top:2px}
+.weight-input{padding:12px 16px;display:flex;gap:8px;align-items:center}
+.weight-input input{flex:1;background:#1a1a2e;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:8px;font-size:1em}
+.weight-input button{background:#e94560;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+.tabs{display:flex;padding:0 16px;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.tab{background:#1a1a2e;border:1px solid #222;color:#888;padding:8px 14px;border-radius:20px;font-size:0.8em;white-space:nowrap;cursor:pointer;transition:all 0.2s}
+.tab.active{background:#e94560;color:#fff;border-color:#e94560}
+.tab.completed{background:#0f3460;color:#fff;border-color:#0f3460}
+.day-card{margin:12px 16px;background:#1a1a2e;border-radius:12px;border:1px solid #222;overflow:hidden;display:none}
+.day-card.active{display:block}
+.day-header{padding:14px 16px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center}
+.day-header h2{font-size:1.1em;color:#e94560}
+.day-cals{font-size:0.8em;color:#888}
+.meal{padding:14px 16px;border-bottom:1px solid #181828}
+.meal:last-child{border-bottom:none}
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.meal-type{font-size:0.7em;text-transform:uppercase;letter-spacing:1px;color:#e94560;font-weight:600}
+.meal-cal{font-size:0.75em;color:#666}
+.meal-name{font-size:0.95em;font-weight:600;margin-bottom:4px}
+.meal-macros{display:flex;gap:8px;margin-bottom:6px}
+.macro{font-size:0.7em;padding:2px 8px;border-radius:4px;font-weight:600}
+.macro.p{background:#1a2332;color:#5b9bd5;border:1px solid #2a3a52}
+.macro.c{background:#2a1a10;color:#d4a054;border:1px solid #3a2a1a}
+.macro.f{background:#1a1a2e;color:#c77dba;border:1px solid #2a1a3e}
+.macro.fiber{background:#0a1a14;color:#4a9;border:1px solid #1a2a24}
+.meal-detail{font-size:0.8em;color:#888;line-height:1.4}
+.meal-prep{font-size:0.75em;color:#0f3460;margin-top:4px}
+.meal-benefit{font-size:0.75em;color:#4a9;margin-top:4px;line-height:1.4;padding:4px 8px;background:#0a1a14;border-radius:6px;border-left:2px solid #4a9}
+.ingr-toggle{background:none;border:1px solid #333;color:#e94560;padding:4px 10px;border-radius:4px;font-size:0.7em;cursor:pointer;margin-top:6px}
+.ingr-toggle:hover{background:#1a1a2e}
+.ingr-list{display:none;margin-top:6px;padding:6px 0}
+.ingr-list.open{display:block}
+.ingr-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:0.75em;border-bottom:1px solid #111}
+.ingr-row:last-child{border-bottom:none}
+.ingr-name{color:#ccc;flex:1}
+.ingr-size{color:#888;width:70px;text-align:right}
+.ingr-cal{color:#e94560;width:65px;text-align:right;font-weight:600}
+.meal-check{display:flex;align-items:center;gap:10px;margin-top:8px}
+.meal-check input[type=checkbox]{width:20px;height:20px;accent-color:#e94560}
+.meal-check label{font-size:0.8em;color:#888}
+.exercise{background:#0d1b2a;margin:0 16px 12px;border-radius:12px;padding:14px 16px;border:1px solid #1b2838}
+.exercise h3{font-size:0.85em;color:#e94560;margin-bottom:6px}
+.exercise p{font-size:0.8em;color:#888;line-height:1.5}
+.exercise-check{margin-top:8px}
+.exercise-check input[type=checkbox]{width:20px;height:20px;accent-color:#e94560}
+.exercise-check label{font-size:0.8em;color:#888;margin-left:6px}
+.tip{background:#162032;margin:0 16px 12px;border-radius:10px;padding:12px 16px;border-left:3px solid #e94560;font-size:0.8em;color:#999;line-height:1.4}
+.water-tracker{padding:12px 16px}
+.water-tracker h3{font-size:0.85em;color:#e94560;margin-bottom:8px}
+.water-dots{display:flex;gap:6px;flex-wrap:wrap}
+.water-dot{width:36px;height:36px;border-radius:50%;background:#1a1a2e;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:0.7em;cursor:pointer;transition:all 0.2s}
+.water-dot.filled{background:#0f3460;border-color:#e94560;color:#fff}
+.reset-btn{display:block;margin:16px auto;background:none;border:1px solid #333;color:#888;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:0.8em}
+.meal.current-meal{background:#1a0a1e;border:1px solid #e94560;border-radius:8px;margin:4px 0}
+.now-banner{display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:6px 10px;background:linear-gradient(90deg,#e94560,#c73050);border-radius:6px;color:#fff;font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.now-banner .pulse{width:8px;height:8px;background:#fff;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>15-Day Shred Plan</h1>
+<div class="subtitle">Target: -4kg | Mar 16 - Mar 30, 2026</div>
+</div>
+
+<div class="progress-bar">
+<div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="progress-text" id="progressText">0 of 15 days completed</div>
+</div>
+
+<div class="stats">
+<div class="stat"><div class="num" id="startW">--</div><div class="label">Start kg</div></div>
+<div class="stat"><div class="num" id="currentW">--</div><div class="label">Current kg</div></div>
+<div class="stat"><div class="num" id="lostW">0</div><div class="label">Lost kg</div></div>
+</div>
+
+<div class="weight-input">
+<input type="number" id="weightIn" placeholder="Enter today's weight (kg)" step="0.1">
+<button onclick="logWeight()">Log</button>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div id="dayCards"></div>
+
+<button class="reset-btn" onclick="if(confirm('Reset all progress?')){localStorage.clear();location.reload()}">Reset All Progress</button>
+
+<script>
+const I = (n,s,c) => ({n,s,c}); // ingredient helper: name, size, calories
+
+// Nutrient database: per 100g or per unit {p:protein, c:carbs, f:fat, fi:fiber} in grams
+const NDB = {
+  // Proteins
+  "Egg whites":    {p:11,c:0.7,f:0.2,fi:0,per:100},
+  "Chicken breast":{p:31,c:0,f:3.6,fi:0,per:100},
+  "Chicken mince": {p:27,c:0,f:8,fi:0,per:100},
+  "Chicken drumsticks":{p:28,c:0,f:5.7,fi:0,per:100},
+  "Sirloin steak": {p:26,c:0,f:12,fi:0,per:100},
+  "Eye fillet":    {p:28,c:0,f:6,fi:0,per:100},
+  "Salmon fillet": {p:20,c:0,f:13,fi:0,per:100},
+  "Lamb cutlets":  {p:25,c:0,f:14,fi:0,per:100},
+  "Lamb loin chops":{p:25,c:0,f:14,fi:0,per:100},
+  "Whey protein":  {p:80,c:8,f:3,fi:0,per:100},
+  // Dairy
+  "Greek yoghurt": {p:10,c:4,f:0,fi:0,per:100},
+  "Feta cheese":   {p:14,c:4,f:21,fi:0,per:100},
+  "Cottage cheese":{p:11,c:3.4,f:1,fi:0,per:100},
+  "Parmesan":      {p:36,c:3,f:26,fi:0,per:100},
+  "Caesar dressing":{p:1,c:5,f:18,fi:0,per:100},
+  // Fruits
+  "Avocado":       {p:2,c:9,f:15,fi:7,per:100},
+  "Blueberries":   {p:0.7,c:14,f:0.3,fi:2.4,per:100},
+  "Apple":         {p:0.3,c:14,f:0.2,fi:2.4,per:100},
+  "Banana":        {p:1.1,c:23,f:0.3,fi:2.6,per:100},
+  "Green apple":   {p:0.3,c:14,f:0.2,fi:2.4,per:100},
+  "Tomato":        {p:0.9,c:3.9,f:0.2,fi:1.2,per:100},
+  "Cherry tomatoes":{p:0.9,c:3.9,f:0.2,fi:1.2,per:100},
+  "Lemon juice":   {p:0,c:2.5,f:0,fi:0,per:100},
+  // Vegetables
+  "Spinach":       {p:2.9,c:3.6,f:0.4,fi:2.2,per:100},
+  "Rocket":        {p:2.6,c:3.7,f:0.7,fi:1.6,per:100},
+  "Mushrooms":     {p:3.1,c:3.3,f:0.3,fi:1,per:100},
+  "Zucchini":      {p:1.2,c:3.1,f:0.3,fi:1,per:100},
+  "Capsicum":      {p:1,c:6,f:0.3,fi:2.1,per:100},
+  "Asparagus":     {p:2.2,c:3.9,f:0.1,fi:2.1,per:100},
+  "Broccoli":      {p:2.8,c:7,f:0.4,fi:2.6,per:100},
+  "Broccolini":    {p:3,c:5,f:0.6,fi:3,per:100},
+  "Cucumber":      {p:0.7,c:3.6,f:0.1,fi:0.5,per:100},
+  "Lettuce":       {p:1.4,c:2.9,f:0.2,fi:1.3,per:100},
+  "Iceberg lettuce":{p:0.9,c:3,f:0.1,fi:1.2,per:100},
+  "Cos lettuce":   {p:1.2,c:3.3,f:0.3,fi:2.1,per:100},
+  "Mixed greens":  {p:2,c:3,f:0.3,fi:2,per:100},
+  "Mixed salad":   {p:1.5,c:3,f:0.2,fi:1.5,per:100},
+  "Kale":          {p:4.3,c:9,f:0.9,fi:3.6,per:100},
+  "Carrot":        {p:0.9,c:10,f:0.2,fi:2.8,per:100},
+  "Celery":        {p:0.7,c:3,f:0.2,fi:1.6,per:100},
+  "Onion":         {p:1.1,c:9,f:0.1,fi:1.7,per:100},
+  "Red onion":     {p:1.1,c:9,f:0.1,fi:1.7,per:100},
+  "Eggplant":      {p:1,c:6,f:0.2,fi:3,per:100},
+  "Sweet potato":  {p:1.6,c:20,f:0.1,fi:3,per:100},
+  "Pumpkin":       {p:1,c:7,f:0.1,fi:0.5,per:100},
+  "Corn cob":      {p:3.3,c:19,f:1.5,fi:2.7,per:100},
+  "Snap peas":     {p:2.8,c:7.6,f:0.2,fi:2.6,per:100},
+  "Snow peas":     {p:2.8,c:7.6,f:0.2,fi:2.6,per:100},
+  "Bok choy":      {p:1.5,c:2.2,f:0.2,fi:1,per:100},
+  "Radish":        {p:0.7,c:3.4,f:0.1,fi:1.6,per:100},
+  "Edamame":       {p:11,c:8.9,f:5,fi:5.2,per:100},
+  // Grains & wraps
+  "Wholegrain toast":{p:4,c:12,f:1,fi:2,u:1},
+  "Sourdough toast":{p:3.5,c:18,f:0.6,fi:1,u:1},
+  "Rye toast":     {p:3,c:14,f:1,fi:2,u:1},
+  "Low-carb wrap": {p:5,c:12,f:2.5,fi:5,u:1},
+  "Rice cakes":    {p:1,c:7.5,f:0.3,fi:0.4,u:1},
+  "Quinoa":        {p:4.4,c:21,f:1.9,fi:2.8,per:100},
+  "Mixed beans":   {p:9,c:17,f:0.5,fi:6,per:100},
+  // Nuts & spreads
+  "Almonds":       {p:21,c:22,f:49,fi:12,per:100},
+  "Peanut butter": {p:25,c:20,f:50,fi:6,per:100},
+  "Almond butter": {p:21,c:19,f:56,fi:10,per:100},
+  "Hummus":        {p:8,c:14,f:18,fi:4,per:100},
+  // Fats & sauces
+  "Olive oil":     {p:0,c:0,f:100,fi:0,per:100},
+  "Spray oil":     {p:0,c:0,f:0.5,fi:0,u:1},
+  "Soy sauce":     {p:5,c:5,f:0,fi:0,per:100},
+  "Hoisin sauce":  {p:3,c:44,f:3.4,fi:2,per:100},
+  "Teriyaki sauce":{p:6,c:16,f:0,fi:0,per:100},
+  "Salsa":         {p:1.5,c:7,f:0.2,fi:1.5,per:100},
+  "Hot sauce":     {p:0,c:0,f:0,fi:0,per:100},
+  "Chicken broth": {p:1,c:0.3,f:0.2,fi:0,per:100},
+  "Bone broth":    {p:2,c:0.5,f:0.3,fi:0,per:100},
+  // Zero-cal items
+  "Herbal tea":    {p:0,c:0,f:0,fi:0,u:1},
+  "Green tea":     {p:0,c:0,f:0,fi:0,u:1},
+  "Chamomile tea": {p:0,c:0,f:0,fi:0,u:1},
+  "Peppermint tea":{p:0,c:0,f:0,fi:0,u:1},
+  "Water":         {p:0,c:0,f:0,fi:0,u:1},
+  "Cinnamon":      {p:0,c:0,f:0,fi:0,u:1},
+  "Garlic":        {p:6,c:33,f:0.5,fi:2,per:100},
+  "Ginger":        {p:2,c:18,f:0.8,fi:2,per:100},
+};
+
+// Map ingredient names to NDB keys
+function findNutrient(name) {
+  const n = name.toLowerCase();
+  for (const [key, val] of Object.entries(NDB)) {
+    if (n.includes(key.toLowerCase())) return val;
+  }
+  return null;
+}
+
+// Parse weight from size string (e.g., "132g" -> 132, "1 wrap" -> unit)
+function parseWeight(sizeStr) {
+  const gMatch = sizeStr.match(/(\d+)g/);
+  if (gMatch) return parseFloat(gMatch[1]);
+  const mlMatch = sizeStr.match(/(\d+)ml/);
+  if (mlMatch) return parseFloat(mlMatch[1]);
+  return null; // unit-based
+}
+
+// Calculate macros for a meal from its ingredients
+function calcMacros(ingredients) {
+  let tp=0,tc=0,tf=0,tfi=0;
+  if (!ingredients) return {p:0,c:0,f:0,fi:0};
+  ingredients.forEach(ig => {
+    const nd = findNutrient(ig.n);
+    if (!nd) return;
+    if (nd.u) { // unit-based
+      tp+=nd.p; tc+=nd.c; tf+=nd.f; tfi+=nd.fi;
+    } else {
+      const w = parseWeight(ig.s);
+      if (w && nd.per) {
+        const ratio = w / nd.per;
+        tp+=nd.p*ratio; tc+=nd.c*ratio; tf+=nd.f*ratio; tfi+=nd.fi*ratio;
+      }
+    }
+  });
+  return {p:Math.round(tp),c:Math.round(tc),f:Math.round(tf),fi:Math.round(tfi)};
+}
+const plan = [
+  {
+    day:1, cals:"~1400 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Toast",detail:"4 egg whites scrambled + 1/2 avocado on 1 slice wholegrain toast. Salt, pepper, chilli flakes.",cal:"~320 kcal",prep:"5 min",benefit:"Egg whites are pure protein (17g) with zero fat — keeps you full for hours. Avocado provides healthy monounsaturated fats that reduce belly fat storage and stabilise blood sugar.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Wholegrain toast","36g","90"),I("Seasoning","—","0")]},
+      {type:"Snack",name:"Greek Yoghurt & Berries",detail:"150g non-fat Greek yoghurt + handful blueberries.",cal:"~120 kcal",prep:"1 min",benefit:"Greek yoghurt has 2x the protein of regular yoghurt, boosting metabolism. Blueberries are low-GI and packed with antioxidants that reduce inflammation linked to weight gain.",
+        ingr:[I("Greek yoghurt (non-fat)","150g","88"),I("Blueberries","40g","32")]},
+      {type:"Lunch",name:"Chicken & Veg Wrap",detail:"120g grilled chicken breast, lettuce, tomato, cucumber in a low-carb wrap. Squeeze of lemon.",cal:"~350 kcal",prep:"8 min",benefit:"Chicken breast is the leanest protein source — 31g protein per 100g with only 3.6g fat. High protein increases thermogenesis (your body burns calories digesting it).",
+        ingr:[I("Chicken breast","120g","198"),I("Low-carb wrap","1 wrap","90"),I("Lettuce","30g","5"),I("Tomato","50g","9"),I("Cucumber","40g","6"),I("Lemon juice","10ml","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Chicken Breast & Grilled Veg",detail:"180g chicken breast marinated in lemon, garlic, paprika. Grill on Weber with zucchini, capsicum, asparagus.",cal:"~400 kcal",prep:"15 min + grill",benefit:"Grilling on BBQ adds no extra fat vs pan-frying. Zucchini is ultra low-cal (17 cal/100g), asparagus is a natural diuretic reducing water retention.",
+        ingr:[I("Chicken breast","180g","297"),I("Zucchini","100g","17"),I("Capsicum","80g","20"),I("Asparagus","80g","16"),I("Lemon, garlic, paprika","—","10")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Chamomile or peppermint tea. No sugar.",cal:"~0 kcal",prep:"2 min",benefit:"Chamomile reduces cortisol (stress hormone) which drives belly fat storage. Zero calories and improves sleep quality, which is critical for weight loss.",
+        ingr:[I("Herbal tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 3km easy pace (aim 6:00-6:30/km). 3x20 bodyweight squats after.",
+    tip:"Drink 3L water today. Weigh yourself first thing tomorrow morning."
+  },
+  {
+    day:2, cals:"~1400 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Bowl",detail:"4 egg whites + 1/2 avocado mashed. Dash of hot sauce. Side of cherry tomatoes.",cal:"~300 kcal",prep:"5 min",benefit:"Hot sauce contains capsaicin which temporarily boosts metabolism by up to 8%. Cherry tomatoes add fibre and vitamin C with almost no calories.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Cherry tomatoes","80g","16"),I("Hot sauce","5ml","0")]},
+      {type:"Snack",name:"Apple + Almonds",detail:"1 small apple + 10 almonds.",cal:"~150 kcal",prep:"1 min",benefit:"Apples are high in pectin fibre which slows digestion and keeps you full. Almonds provide healthy fats and protein — studies show they reduce hunger hormones.",
+        ingr:[I("Apple (small)","150g","78"),I("Almonds (10)","14g","82")]},
+      {type:"Lunch",name:"Chicken Salad",detail:"130g shredded chicken, mixed greens, cucumber, red onion, lemon-olive oil dressing (1 tsp oil).",cal:"~340 kcal",prep:"7 min",benefit:"High-volume, low-calorie meal — the greens fill your stomach with minimal calories. Lemon juice aids digestion and the small amount of olive oil helps absorb fat-soluble vitamins.",
+        ingr:[I("Chicken breast","130g","215"),I("Mixed greens","60g","14"),I("Cucumber","50g","8"),I("Red onion","20g","8"),I("Olive oil","5ml","45"),I("Lemon juice","10ml","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Sirloin Steak & Grilled Veg",detail:"150g lean sirloin steak, salt, pepper, garlic. Sear on Weber 3-4 min each side. Side: grilled capsicum, onion, mushrooms.",cal:"~420 kcal",prep:"10 min + grill",benefit:"Lean sirloin is rich in iron and B12 which support energy metabolism. High protein (26g/100g) with moderate fat. Red meat 1-2x/week provides nutrients hard to get from chicken alone.",
+        ingr:[I("Sirloin steak (lean)","150g","280"),I("Capsicum","80g","20"),I("Onion","60g","24"),I("Mushrooms","80g","18"),I("Garlic, salt, pepper","—","3")]},
+      {type:"Evening",name:"Cucumber Slices + Hummus",detail:"1/2 cucumber + 1 tbsp hummus.",cal:"~60 kcal",prep:"2 min",benefit:"Cucumber is 96% water — hydrates you and fills your stomach for just 16 cal/100g. Hummus adds a small hit of protein and fibre from chickpeas.",
+        ingr:[I("Cucumber (1/2)","100g","16"),I("Hummus","15g","44")]}
+    ],
+    exercise:"Run 4km at comfortable pace. 3x15 push-ups.",
+    tip:"No eating after 8pm. This helps with overnight fat burning."
+  },
+  {
+    day:3, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White Omelette",detail:"4 egg whites, spinach, mushrooms, 1/4 avocado on the side.",cal:"~280 kcal",prep:"6 min",benefit:"Spinach is iron-rich and very low calorie (23 cal/100g). Mushrooms add bulk and umami flavour with almost no calories, keeping the meal satisfying.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Spinach","50g","12"),I("Mushrooms","80g","18"),I("Avocado (1/4)","38g","60"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Protein Shake",detail:"1 scoop whey protein + water + ice.",cal:"~120 kcal",prep:"2 min",benefit:"Whey protein is the fastest-absorbing protein — spikes muscle protein synthesis and keeps you full. Studies show it reduces overall daily calorie intake.",
+        ingr:[I("Whey protein","30g","120"),I("Water + ice","300ml","0")]},
+      {type:"Lunch",name:"Chicken Lettuce Cups",detail:"130g minced chicken cooked with soy sauce, ginger, garlic. Served in iceberg lettuce cups with carrot sticks.",cal:"~350 kcal",prep:"10 min",benefit:"Lettuce cups replace bread/wraps, saving 100+ calories. Ginger is thermogenic — it raises body temperature and boosts calorie burn. Carrots add fibre and crunch.",
+        ingr:[I("Chicken mince","130g","215"),I("Iceberg lettuce","60g","8"),I("Carrot sticks","60g","25"),I("Soy sauce","15ml","8"),I("Ginger","5g","2"),I("Garlic","5g","5")]},
+      {type:"Dinner (Weber BBQ)",name:"Whole BBQ Chicken Breast with Sweet Potato",detail:"180g chicken breast, herb-rubbed. Grill on Weber. Side: 100g sweet potato sliced and grilled.",cal:"~420 kcal",prep:"15 min + grill",benefit:"Sweet potato is a complex carb with low GI — provides sustained energy without spiking insulin. Rich in fibre and beta-carotene. Better for fat loss than white potato.",
+        ingr:[I("Chicken breast","180g","297"),I("Sweet potato","100g","86"),I("Mixed dried herbs","—","3"),I("Salt, pepper","—","0")]},
+      {type:"Evening",name:"Green Tea",detail:"Green tea, no sugar.",cal:"~0 kcal",prep:"2 min",benefit:"Green tea contains EGCG which boosts fat oxidation, especially during exercise. Caffeine provides a mild metabolic boost. Zero calories.",
+        ingr:[I("Green tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Rest day or light 20-min walk.",
+    tip:"Sleep 7-8 hours. Poor sleep increases hunger hormones."
+  },
+  {
+    day:4, cals:"~1400 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Plate",detail:"4 egg whites scrambled + 1/2 avocado + handful of rocket/arugula.",cal:"~310 kcal",prep:"5 min",benefit:"Rocket/arugula is a peppery cruciferous green — very low calorie, high in nitrates which improve exercise performance and blood flow.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Rocket","30g","8"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Carrot & Celery Sticks",detail:"Carrot and celery with 1 tbsp peanut butter.",cal:"~130 kcal",prep:"2 min",benefit:"Celery is a negative-calorie food in practice — you burn almost as much chewing and digesting it. Peanut butter adds protein and healthy fats to keep you satisfied.",
+        ingr:[I("Carrot","60g","25"),I("Celery","60g","10"),I("Peanut butter","16g","95")]},
+      {type:"Lunch",name:"Chicken Stir-Fry (no rice)",detail:"130g chicken breast strips stir-fried with broccoli, snap peas, soy sauce, ginger. No oil — use spray.",cal:"~320 kcal",prep:"10 min",benefit:"Broccoli is a fat-loss superfood — high in fibre, vitamin C, and sulforaphane which supports detoxification. Removing rice saves 200+ calories while keeping you full from the protein.",
+        ingr:[I("Chicken breast","130g","215"),I("Broccoli","80g","27"),I("Snap peas","60g","25"),I("Soy sauce","15ml","8"),I("Ginger","5g","2"),I("Spray oil","1 spray","5")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Chicken Drumsticks & Salad",detail:"3 chicken drumsticks (skinless), seasoned with smoked paprika. Weber grill. Side: large garden salad, lemon dressing.",cal:"~430 kcal",prep:"12 min + grill",benefit:"Removing skin from drumsticks cuts fat by 50%. Smoked paprika contains capsaicin which mildly boosts metabolism. Large salad adds volume and fibre for satiety.",
+        ingr:[I("Chicken drumsticks x3 (skinless)","240g","336"),I("Mixed salad leaves","80g","16"),I("Tomato","50g","9"),I("Cucumber","40g","6"),I("Lemon juice","10ml","2"),I("Smoked paprika","—","3")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Peppermint tea.",cal:"~0 kcal",prep:"2 min",benefit:"Peppermint tea suppresses appetite naturally and aids digestion. Helps prevent late-night snacking by satisfying the urge for something warm.",
+        ingr:[I("Peppermint tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 5km. Try to push pace a little (5:45/km). 3x20 lunges.",
+    tip:"If you feel hungry between meals, drink water first — thirst often mimics hunger."
+  },
+  {
+    day:5, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White Scramble",detail:"4 egg whites + diced tomato + 1/2 avocado. Sprinkle of feta (10g).",cal:"~320 kcal",prep:"5 min",benefit:"Feta is lower in calories than most cheeses (264 cal/100g vs 400+). A small sprinkle adds flavour and calcium without blowing your calorie budget.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Tomato (diced)","60g","11"),I("Feta cheese","10g","26"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Rice Cake + Cottage Cheese",detail:"2 plain rice cakes + 2 tbsp low-fat cottage cheese.",cal:"~110 kcal",prep:"1 min",benefit:"Cottage cheese is rich in casein protein which digests slowly, keeping you full for hours. Rice cakes provide crunch and carbs with minimal calories.",
+        ingr:[I("Rice cakes (2)","18g","70"),I("Cottage cheese (low-fat)","30g","24")]},
+      {type:"Lunch",name:"Chicken & Vegetable Soup",detail:"130g chicken in a clear broth with celery, carrot, onion, herbs. Make a batch for tomorrow too.",cal:"~300 kcal",prep:"15 min (batch cook)",benefit:"Soup is one of the most satiating meal types — the liquid fills your stomach and the warmth triggers fullness signals. Studies show soup eaters consume fewer total daily calories.",
+        ingr:[I("Chicken breast","130g","215"),I("Chicken broth","250ml","15"),I("Celery","40g","6"),I("Carrot","40g","16"),I("Onion","30g","12"),I("Herbs","—","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Salmon Fillet & Asparagus",detail:"170g salmon fillet, skin-on. Season with lemon, dill, salt. Weber grill 4-5 min per side. Side: grilled asparagus.",cal:"~400 kcal",prep:"10 min + grill",benefit:"Salmon is rich in omega-3 fatty acids which reduce inflammation and improve insulin sensitivity — both critical for fat loss. Omega-3s also increase fat oxidation during exercise.",
+        ingr:[I("Salmon fillet","170g","354"),I("Asparagus","100g","20"),I("Lemon, dill, salt","—","5")]},
+      {type:"Evening",name:"Small Handful of Almonds",detail:"8-10 almonds.",cal:"~80 kcal",prep:"0 min",benefit:"Almonds are rich in magnesium which supports muscle recovery and sleep quality. Their cell walls mean ~20% of the calories pass through unabsorbed.",
+        ingr:[I("Almonds (10)","14g","82")]}
+    ],
+    exercise:"Run 3km + 20 min HIIT (burpees, mountain climbers, jump squats — 30s on/30s off).",
+    tip:"You're 1/3 done! Stay consistent. Results compound."
+  },
+  {
+    day:6, cals:"~1400 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avo on Toast",detail:"4 egg whites, 1/2 avocado smashed on 1 slice sourdough. Everything bagel seasoning.",cal:"~330 kcal",prep:"5 min",benefit:"Sourdough has a lower GI than regular bread due to fermentation — slower glucose release means less insulin spike and less fat storage.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Sourdough toast","40g","110"),I("Everything seasoning","—","3")]},
+      {type:"Snack",name:"Banana",detail:"1 small banana.",cal:"~90 kcal",prep:"0 min",benefit:"Bananas are rich in potassium which prevents muscle cramps during runs. Natural sugars provide quick energy without processed ingredients. Resistant starch feeds good gut bacteria.",
+        ingr:[I("Banana (small)","100g","89")]},
+      {type:"Lunch",name:"Leftover Chicken Soup",detail:"Reheat yesterday's chicken & vegetable soup. Add squeeze of lemon.",cal:"~300 kcal",prep:"3 min",benefit:"Batch cooking saves time and removes decision fatigue — you're less likely to make poor food choices when a healthy meal is ready. Lemon adds vitamin C which aids iron absorption.",
+        ingr:[I("Leftover soup (Day 5)","1 serve","295"),I("Lemon juice","10ml","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Butterfly Chicken & Broccolini",detail:"180g butterflied chicken breast, cajun spice rub. Weber grill with broccolini drizzled with lemon.",cal:"~420 kcal",prep:"12 min + grill",benefit:"Butterflying the breast ensures even cooking and more surface area for spice. Broccolini has more nutrients per gram than broccoli — high in vitamins C and K with very few calories.",
+        ingr:[I("Chicken breast","180g","297"),I("Broccolini","120g","38"),I("Cajun spice","—","5"),I("Lemon juice","10ml","2")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Chamomile tea.",cal:"~0 kcal",prep:"2 min",benefit:"Evening chamomile improves sleep quality. Better sleep = lower ghrelin (hunger hormone) and higher leptin (fullness hormone) the next day.",
+        ingr:[I("Chamomile tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 5km steady. 3x15 push-ups, 3x30s plank.",
+    tip:"Avoid all sugary drinks, juices, and alcohol. Water, black coffee, or tea only."
+  },
+  {
+    day:7, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Bowl",detail:"4 egg whites scrambled + 1/2 avocado + spinach leaves. Lemon squeeze.",cal:"~300 kcal",prep:"5 min",benefit:"This combo provides protein + healthy fat + iron + fibre in one bowl. The fat from avocado helps absorb iron from spinach, maximising nutrient uptake.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Spinach","40g","9"),I("Lemon juice","5ml","1")]},
+      {type:"Snack",name:"Greek Yoghurt",detail:"150g non-fat Greek yoghurt, dash of cinnamon.",cal:"~100 kcal",prep:"1 min",benefit:"Cinnamon helps regulate blood sugar levels, reducing insulin spikes that promote fat storage. Even 1/2 tsp daily has been shown to improve insulin sensitivity.",
+        ingr:[I("Greek yoghurt (non-fat)","150g","88"),I("Cinnamon","1g","3")]},
+      {type:"Lunch",name:"Chicken Caesar (Light)",detail:"130g grilled chicken on cos lettuce, 1 tbsp light caesar dressing, 1 tbsp parmesan. No croutons.",cal:"~340 kcal",prep:"7 min",benefit:"Cutting croutons saves 100+ empty calories. Cos/romaine lettuce has more nutrients than iceberg. Parmesan is intensely flavoured so a little goes a long way.",
+        ingr:[I("Chicken breast","130g","215"),I("Cos lettuce","80g","13"),I("Caesar dressing (light)","15ml","35"),I("Parmesan","10g","43")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Lamb Cutlets & Grilled Corn",detail:"3 lean lamb cutlets (trimmed), rosemary, garlic, salt. Weber grill 3-4 min per side. Side: 1/2 corn cob grilled.",cal:"~410 kcal",prep:"10 min + grill",benefit:"Lamb is rich in conjugated linoleic acid (CLA) which studies show helps reduce body fat. Also high in zinc and B12 for energy metabolism and immune function.",
+        ingr:[I("Lamb cutlets x3 (trimmed)","180g","340"),I("Corn cob (1/2)","80g","62"),I("Rosemary, garlic, salt","—","5")]},
+      {type:"Evening",name:"Green Tea",detail:"Green tea, no sugar.",cal:"~0 kcal",prep:"2 min",benefit:"EGCG in green tea enhances fat burning during rest and exercise. Drinking it in the evening also helps curb late-night cravings.",
+        ingr:[I("Green tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Rest day. Light 30-min walk.",
+    tip:"Week 1 done! Weigh in tomorrow morning. Don't stress small fluctuations."
+  },
+  {
+    day:8, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Wrap",detail:"4 egg whites + 1/2 avocado + salsa in a small low-carb wrap.",cal:"~330 kcal",prep:"6 min",benefit:"Salsa adds tonnes of flavour for almost no calories (20 cal/2 tbsp). Tomatoes in salsa contain lycopene which reduces inflammation and supports fat metabolism.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Salsa","30g","12"),I("Low-carb wrap","1 wrap","90")]},
+      {type:"Snack",name:"Edamame",detail:"100g steamed edamame, pinch of salt.",cal:"~120 kcal",prep:"3 min",benefit:"Edamame is a complete plant protein with all essential amino acids. High in fibre (5g/100g) and keeps you full much longer than processed snacks.",
+        ingr:[I("Edamame (shelled)","100g","121"),I("Salt","pinch","0")]},
+      {type:"Lunch",name:"Chicken Zucchini Noodles",detail:"130g chicken breast sliced, with spiralized zucchini, garlic, cherry tomatoes. Spray oil.",cal:"~300 kcal",prep:"10 min",benefit:"Zucchini noodles replace pasta, saving 250+ calories per serve. You get the same satisfying noodle texture with 90% fewer carbs and tonnes more nutrients.",
+        ingr:[I("Chicken breast","130g","215"),I("Zucchini (spiralized)","200g","34"),I("Cherry tomatoes","50g","10"),I("Garlic","5g","5"),I("Spray oil","1 spray","5")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Chicken & Grilled Eggplant",detail:"180g chicken breast, lemon-pepper seasoning. Weber grill with thick eggplant slices, brushed with minimal oil.",cal:"~400 kcal",prep:"14 min + grill",benefit:"Eggplant is very low calorie (25 cal/100g) and high in fibre. It absorbs flavour from the grill beautifully. Contains nasunin, an antioxidant that protects cell membranes.",
+        ingr:[I("Chicken breast","180g","297"),I("Eggplant","150g","38"),I("Olive oil (brush)","3ml","27"),I("Lemon-pepper","—","3")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Peppermint tea.",cal:"~0 kcal",prep:"2 min",benefit:"Peppermint relaxes digestive muscles, reducing bloating. A flat stomach in the morning starts with good digestion the night before.",
+        ingr:[I("Peppermint tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 5km. Push for a PB. 3x20 squats, 3x15 push-ups.",
+    tip:"Start of week 2. Increase intensity slightly this week."
+  },
+  {
+    day:9, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White Veggie Scramble",detail:"4 egg whites + capsicum + onion + 1/2 avocado.",cal:"~310 kcal",prep:"6 min",benefit:"Capsicum (bell pepper) is one of the highest vitamin C foods — boosts immune function and increases fat burning during exercise by up to 30%.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Capsicum","60g","15"),I("Onion","40g","16"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Protein Shake",detail:"1 scoop whey protein + water.",cal:"~120 kcal",prep:"2 min",benefit:"Mid-morning protein prevents muscle breakdown during your calorie deficit. Preserving muscle mass keeps your resting metabolic rate high throughout the program.",
+        ingr:[I("Whey protein","30g","120"),I("Water","300ml","0")]},
+      {type:"Lunch",name:"Chicken & Quinoa Bowl",detail:"120g chicken, 60g cooked quinoa, cucumber, tomato, lemon dressing.",cal:"~360 kcal",prep:"10 min (use pre-cooked quinoa)",benefit:"Quinoa is a complete protein grain with all 9 essential amino acids. Higher protein than rice (4.4g vs 2.7g per 100g cooked) and rich in fibre for sustained energy.",
+        ingr:[I("Chicken breast","120g","198"),I("Quinoa (cooked)","60g","72"),I("Cucumber","50g","8"),I("Tomato","60g","11"),I("Lemon juice","10ml","2"),I("Olive oil","3ml","27")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Eye Fillet Steak & Asparagus",detail:"150g eye fillet steak, cracked pepper, sea salt. Weber grill 3 min per side for medium-rare. Side: grilled asparagus with lemon.",cal:"~400 kcal",prep:"10 min + grill",benefit:"Eye fillet is the leanest premium beef cut (5g fat/100g). Rich in creatine which supports strength during workouts, and iron for oxygen transport during runs.",
+        ingr:[I("Eye fillet steak","150g","263"),I("Asparagus","120g","24"),I("Lemon juice","10ml","2"),I("Salt, pepper","—","0")]},
+      {type:"Evening",name:"Cucumber Slices",detail:"1/2 cucumber, pinch of salt.",cal:"~15 kcal",prep:"1 min",benefit:"Almost zero calories but satisfies the craving to crunch on something. High water content helps you stay hydrated overnight.",
+        ingr:[I("Cucumber (1/2)","100g","16"),I("Salt","pinch","0")]}
+    ],
+    exercise:"Run 4km + 15 min HIIT circuit (burpees, high knees, plank jacks).",
+    tip:"Your body is adapting. Push through any cravings — they pass in 10 min."
+  },
+  {
+    day:10, cals:"~1400 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Toast",detail:"4 egg whites + 1/2 avocado on 1 rye toast. Chilli flakes.",cal:"~320 kcal",prep:"5 min",benefit:"Rye bread has more fibre than wheat bread and a lower GI. Keeps blood sugar stable for longer, reducing mid-morning energy crashes and cravings.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Rye toast","36g","92"),I("Chilli flakes","—","0")]},
+      {type:"Snack",name:"Apple",detail:"1 medium apple.",cal:"~95 kcal",prep:"0 min",benefit:"An apple's high water and fibre content means it takes time to eat and fills you up. Pectin fibre feeds good gut bacteria linked to lower body weight.",
+        ingr:[I("Apple (medium)","180g","94")]},
+      {type:"Lunch",name:"Chicken & Mixed Bean Salad",detail:"120g chicken, 60g mixed beans, red onion, parsley, lemon-olive oil (1 tsp).",cal:"~370 kcal",prep:"7 min",benefit:"Beans are a powerhouse combo of protein + fibre + resistant starch. They slow digestion, keep blood sugar stable, and studies link bean consumption to lower body weight.",
+        ingr:[I("Chicken breast","120g","198"),I("Mixed beans","60g","65"),I("Red onion","20g","8"),I("Parsley","5g","2"),I("Olive oil","5ml","45"),I("Lemon juice","10ml","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Chicken Breast & Grilled Pumpkin",detail:"180g chicken breast, moroccan spice. Weber grill. Side: 100g pumpkin slices grilled.",cal:"~410 kcal",prep:"15 min + grill",benefit:"Pumpkin is low calorie (26 cal/100g) but rich in beta-carotene and fibre. Moroccan spices (cumin, coriander, turmeric) have anti-inflammatory properties that support recovery.",
+        ingr:[I("Chicken breast","180g","297"),I("Pumpkin","100g","26"),I("Moroccan spice mix","—","5"),I("Spray oil","1 spray","5")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Chamomile.",cal:"~0 kcal",prep:"2 min",benefit:"Consistent evening tea creates a routine signal for your body to wind down. Better sleep = better fat burning hormones overnight.",
+        ingr:[I("Chamomile tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Rest day. 20-min stretching/yoga.",
+    tip:"2/3 done! You should be seeing results by now. Stay disciplined."
+  },
+  {
+    day:11, cals:"~1300 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White Omelette",detail:"4 egg whites + mushroom + spinach + 1/4 avocado.",cal:"~270 kcal",prep:"6 min",benefit:"Lower calorie breakfast on this push day. Mushrooms are almost calorie-free but rich in B vitamins that help convert food to energy instead of storing it as fat.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Mushrooms","80g","18"),I("Spinach","50g","12"),I("Avocado (1/4)","38g","60"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Boiled Egg Whites",detail:"3 boiled egg whites with salt & pepper.",cal:"~50 kcal",prep:"Prep night before",benefit:"Ultra-lean protein snack at only 17 calories per egg white. Prepping the night before removes any excuse to reach for unhealthy alternatives.",
+        ingr:[I("Egg whites (3, boiled)","99g","51"),I("Salt, pepper","—","0")]},
+      {type:"Lunch",name:"Chicken Lettuce Wraps",detail:"130g shredded chicken, hoisin (1 tsp), shredded carrot, in iceberg cups.",cal:"~310 kcal",prep:"8 min",benefit:"Lettuce wraps save 150+ calories vs bread wraps. Hoisin adds sweet-savoury flavour for minimal calories. Carrots add satisfying crunch and beta-carotene.",
+        ingr:[I("Chicken breast","130g","215"),I("Iceberg lettuce","60g","8"),I("Carrot (shredded)","40g","16"),I("Hoisin sauce","6g","12")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Whole Chicken Breast & Charred Vegetables",detail:"200g chicken breast, simple salt-pepper-lemon. Weber grill. Charred capsicum, onion, zucchini.",cal:"~420 kcal",prep:"15 min + grill",benefit:"Charring vegetables on the BBQ caramelises their natural sugars — more flavour without adding any calories. Larger 200g portion compensates for the lighter breakfast.",
+        ingr:[I("Chicken breast","200g","330"),I("Capsicum","80g","20"),I("Onion","60g","24"),I("Zucchini","100g","17"),I("Lemon, salt, pepper","—","3")]},
+      {type:"Evening",name:"Green Tea",detail:"Green tea.",cal:"~0 kcal",prep:"2 min",benefit:"The combination of caffeine and catechins in green tea can boost calorie burn by 4-5% over 24 hours. Small effect but it compounds over 15 days.",
+        ingr:[I("Green tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 6km. Longest run of the plan. Comfortable pace.",
+    tip:"Slightly lower calories today. Your body needs the push."
+  },
+  {
+    day:12, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado Plate",detail:"4 egg whites + 1/2 avocado + rocket + cherry tomatoes.",cal:"~310 kcal",prep:"5 min",benefit:"This plate combines protein, healthy fats, and fibre — the three pillars of a satiating meal. You'll stay full for 4+ hours on just 310 calories.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Rocket","20g","5"),I("Cherry tomatoes","60g","12")]},
+      {type:"Snack",name:"Rice Cakes",detail:"2 plain rice cakes + 1 tbsp almond butter.",cal:"~130 kcal",prep:"1 min",benefit:"Almond butter provides vitamin E and healthy fats. Paired with rice cakes it's a quick energy boost without the calorie density of a full meal.",
+        ingr:[I("Rice cakes (2)","18g","70"),I("Almond butter","16g","98")]},
+      {type:"Lunch",name:"Chicken Broth Bowl",detail:"120g chicken in bone broth, bok choy, mushrooms, ginger.",cal:"~280 kcal",prep:"10 min",benefit:"Bone broth is rich in collagen and amino acids that support gut health and joint recovery from running. Bok choy adds calcium and vitamins for very few calories.",
+        ingr:[I("Chicken breast","120g","198"),I("Bone broth","250ml","20"),I("Bok choy","80g","10"),I("Mushrooms","60g","13"),I("Ginger","5g","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Salmon & Sweet Potato Wedges",detail:"170g salmon fillet, teriyaki glaze (1 tbsp). Weber grill skin-side down 5 min, flip 3 min. Side: 80g sweet potato wedges, grilled.",cal:"~430 kcal",prep:"12 min + grill",benefit:"Salmon's omega-3s reduce muscle soreness and inflammation from exercise. Sweet potato wedges grilled on BBQ are far healthier than fried — complex carbs replenish glycogen stores.",
+        ingr:[I("Salmon fillet","170g","354"),I("Sweet potato","80g","69"),I("Teriyaki sauce","15ml","20")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Peppermint tea.",cal:"~0 kcal",prep:"2 min",benefit:"Peppermint reduces cravings for sweet foods after dinner. The ritual of tea also signals your brain that eating is done for the day.",
+        ingr:[I("Peppermint tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 4km + 20 min strength (push-ups, squats, lunges, plank).",
+    tip:"Almost there. 3 days left. No cheat meals now."
+  },
+  {
+    day:13, cals:"~1300 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White Scramble",detail:"4 egg whites + 1/2 avocado + dash of hot sauce.",cal:"~300 kcal",prep:"5 min",benefit:"Hot sauce boosts metabolism through capsaicin and adds big flavour for zero calories. This simple combo delivers ~25g protein to start your day.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Hot sauce","5ml","0"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Celery & Hummus",detail:"Celery sticks + 1 tbsp hummus.",cal:"~70 kcal",prep:"1 min",benefit:"One of the lowest calorie snacks possible while still providing fibre and protein. Celery requires more energy to chew and digest than it contains.",
+        ingr:[I("Celery","100g","16"),I("Hummus","15g","44")]},
+      {type:"Lunch",name:"Grilled Chicken Salad",detail:"140g chicken breast, mixed greens, cucumber, radish, lemon dressing.",cal:"~320 kcal",prep:"8 min",benefit:"Radish is a fat-loss gem — just 16 cal/100g, high in fibre, and its spicy kick signals satiety. Large salad volume stretches the stomach, triggering fullness hormones.",
+        ingr:[I("Chicken breast","140g","231"),I("Mixed greens","60g","14"),I("Cucumber","50g","8"),I("Radish","40g","6"),I("Lemon juice","10ml","2"),I("Olive oil","3ml","27")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Lemon Herb Chicken & Grilled Vegetables",detail:"180g chicken breast, fresh rosemary-thyme-lemon. Weber grill. Zucchini, capsicum.",cal:"~390 kcal",prep:"12 min + grill",benefit:"Fresh herbs add powerful flavour without any calories, so you never feel like you're eating 'diet food'. Rosemary also contains carnosic acid which may support fat metabolism.",
+        ingr:[I("Chicken breast","180g","297"),I("Zucchini","100g","17"),I("Capsicum","80g","20"),I("Fresh herbs + lemon","—","5")]},
+      {type:"Evening",name:"Green Tea",detail:"Green tea.",cal:"~0 kcal",prep:"2 min",benefit:"Evening green tea supports overnight fat oxidation. By day 13 this routine habit is contributing to measurable cumulative calorie burn.",
+        ingr:[I("Green tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 5km. Try for your fastest time. 3x30s plank.",
+    tip:"Lower calories + higher effort. The final push counts most."
+  },
+  {
+    day:14, cals:"~1350 kcal",
+    meals:[
+      {type:"Breakfast",name:"Egg White & Avocado",detail:"4 egg whites + 1/2 avocado + tomato slices.",cal:"~300 kcal",prep:"5 min",benefit:"Tomatoes contain lycopene which improves fat metabolism and reduces oxidative stress from exercise. Simple, proven breakfast that's fuelled you through 14 days.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Tomato","80g","14"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Protein Shake",detail:"1 scoop whey + water + ice.",cal:"~120 kcal",prep:"2 min",benefit:"Quick protein hit preserves the muscle you've built over 2 weeks of training. More muscle = higher resting metabolic rate = more calories burned even at rest.",
+        ingr:[I("Whey protein","30g","120"),I("Water + ice","300ml","0")]},
+      {type:"Lunch",name:"Chicken & Veggie Stir-Fry",detail:"130g chicken, broccoli, snow peas, soy sauce, ginger. No rice.",cal:"~330 kcal",prep:"10 min",benefit:"Snow peas add crunch, fibre, and vitamin C for almost no calories. Ginger reduces muscle soreness from yesterday's workout and supports digestion.",
+        ingr:[I("Chicken breast","130g","215"),I("Broccoli","80g","27"),I("Snow peas","60g","26"),I("Soy sauce","15ml","8"),I("Ginger","5g","2"),I("Spray oil","1 spray","5")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Lamb Chops & Grilled Veg Platter",detail:"3 lean lamb loin chops, mint, garlic, lemon zest. Weber grill 4 min per side. Side: grilled capsicum, asparagus, zucchini.",cal:"~430 kcal",prep:"12 min + grill",benefit:"Lamb loin chops are lean when trimmed (8g fat/100g). Rich in CLA and zinc which support testosterone — important for maintaining muscle during a calorie deficit.",
+        ingr:[I("Lamb loin chops x3","180g","342"),I("Capsicum","60g","15"),I("Asparagus","60g","12"),I("Zucchini","80g","14"),I("Mint, garlic, lemon","—","5")]},
+      {type:"Evening",name:"Herbal Tea",detail:"Chamomile.",cal:"~0 kcal",prep:"2 min",benefit:"Chamomile before your last night helps ensure quality sleep. Tomorrow is the final day — recovery tonight is key.",
+        ingr:[I("Chamomile tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 4km easy. Light stretching. Let body recover for final day.",
+    tip:"Second to last day. Hydrate well — 3L+ water."
+  },
+  {
+    day:15, cals:"~1300 kcal",
+    meals:[
+      {type:"Breakfast",name:"Final Egg White & Avocado",detail:"4 egg whites + 1/2 avocado + spinach. Make it count!",cal:"~300 kcal",prep:"5 min",benefit:"The breakfast that carried you through 15 days. High protein + healthy fats + iron from spinach. This combo has kept your metabolism firing every morning.",
+        ingr:[I("Egg whites (4)","132g","68"),I("Avocado (1/2)","75g","120"),I("Spinach","50g","12"),I("Spray oil","1 spray","5")]},
+      {type:"Snack",name:"Green Apple",detail:"1 small green apple.",cal:"~80 kcal",prep:"0 min",benefit:"Green apples have less sugar than red varieties and more malic acid which aids digestion. Light snack to keep energy steady for your final run.",
+        ingr:[I("Green apple (small)","150g","78")]},
+      {type:"Lunch",name:"Chicken Power Salad",detail:"140g chicken breast, kale, cucumber, lemon, 1 tsp olive oil. Clean and light.",cal:"~340 kcal",prep:"7 min",benefit:"Kale is one of the most nutrient-dense foods on earth — loaded with vitamins A, C, K, and minerals. Very low calorie with high fibre to keep you full through the afternoon.",
+        ingr:[I("Chicken breast","140g","231"),I("Kale","60g","30"),I("Cucumber","50g","8"),I("Olive oil","5ml","45"),I("Lemon juice","10ml","2")]},
+      {type:"Dinner (Weber BBQ)",name:"BBQ Chicken Final Feast",detail:"180g chicken breast, salt, pepper, garlic. Weber grill. Large grilled vegetable platter — zucchini, eggplant, capsicum, asparagus.",cal:"~400 kcal",prep:"15 min + grill",benefit:"A celebration plate packed with variety. Every vegetable here is under 30 cal/100g but loaded with vitamins, minerals, and fibre. You earned this feast.",
+        ingr:[I("Chicken breast","180g","297"),I("Zucchini","80g","14"),I("Eggplant","80g","20"),I("Capsicum","60g","15"),I("Asparagus","60g","12"),I("Garlic, salt, pepper","—","3")]},
+      {type:"Evening",name:"Celebrate!",detail:"Peppermint tea. You did it. Weigh in tomorrow morning.",cal:"~0 kcal",prep:"2 min",benefit:"15 days of discipline complete. The habits you've built — protein-first meals, BBQ over frying, tea over snacking — can carry you forward beyond this plan.",
+        ingr:[I("Peppermint tea bag","1 bag","0"),I("Water","250ml","0")]}
+    ],
+    exercise:"Run 5km — give it everything. Final run!",
+    tip:"LAST DAY! Weigh in tomorrow. Be proud of your discipline."
+  }
+];
+
+// State
+let state = JSON.parse(localStorage.getItem('shredState') || 'null') || {
+  activeDay: 1,
+  weights: {},
+  meals: {},
+  exercises: {},
+  water: {}
+};
+function save(){localStorage.setItem('shredState', JSON.stringify(state))}
+
+// Build tabs
+const tabsEl = document.getElementById('tabs');
+const cardsEl = document.getElementById('dayCards');
+
+plan.forEach((d,i) => {
+  // Tab
+  const tab = document.createElement('div');
+  tab.className = 'tab' + (d.day === state.activeDay ? ' active' : '');
+  tab.textContent = 'D' + d.day;
+  tab.dataset.day = d.day;
+  tab.onclick = () => switchDay(d.day);
+  tabsEl.appendChild(tab);
+
+  // Card
+  const card = document.createElement('div');
+  card.className = 'day-card' + (d.day === state.activeDay ? ' active' : '');
+  card.id = 'day' + d.day;
+
+  let mealsHtml = d.meals.map((m, mi) => {
+    const mealKey = d.day + '-' + mi;
+    const checked = state.meals[mealKey] ? 'checked' : '';
+    const mac = m.macros || calcMacros(m.ingr);
+    return `<div class="meal" id="meal-${d.day}-${mi}">
+      <div class="meal-header"><span class="meal-type">${m.type}</span><span class="meal-cal">${m.cal}</span></div>
+      <div class="meal-name">${m.name}</div>
+      ${mac && (mac.p||mac.c||mac.f||mac.fi) ? `<div class="meal-macros"><span class="macro p">P ${Math.round(mac.p)}g</span><span class="macro c">C ${Math.round(mac.c)}g</span><span class="macro f">F ${Math.round(mac.f)}g</span><span class="macro fiber">Fiber ${Math.round(mac.fi)}g</span></div>` : ''}
+      <div class="meal-detail">${m.detail}</div>
+      <div class="meal-prep">Prep: ${m.prep}</div>
+      ${m.benefit ? `<div class="meal-benefit">${m.benefit}</div>` : ''}
+      ${m.ingr ? `<button class="ingr-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'Hide Breakdown':'Show Breakdown'">Show Breakdown</button>
+      <div class="ingr-list">${m.ingr.map(ig => `<div class="ingr-row"><span class="ingr-name">${ig.n}</span><span class="ingr-size">${ig.s}</span><span class="ingr-cal">${ig.c} cal</span></div>`).join('')}</div>` : ''}
+      <div class="meal-check"><input type="checkbox" id="m${mealKey}" ${checked} onchange="toggleMeal('${mealKey}',this.checked)"><label for="m${mealKey}">Done</label></div>
+    </div>`;
+  }).join('');
+
+  const exKey = 'ex-' + d.day;
+  const exChecked = state.exercises[exKey] ? 'checked' : '';
+
+  card.innerHTML = `
+    <div class="day-header"><h2>Day ${d.day}</h2><div class="day-cals">${d.cals}</div></div>
+    ${mealsHtml}`;
+
+  cardsEl.appendChild(card);
+
+  // Exercise block
+  const exEl = document.createElement('div');
+  exEl.className = 'exercise';
+  exEl.id = 'ex' + d.day;
+  exEl.style.display = d.day === state.activeDay ? 'block' : 'none';
+  exEl.innerHTML = `<h3>Exercise</h3><p>${d.exercise}</p>
+    <div class="exercise-check"><input type="checkbox" id="${exKey}" ${exChecked} onchange="toggleExercise('${exKey}',this.checked)"><label for="${exKey}">Completed</label></div>`;
+  cardsEl.appendChild(exEl);
+
+  // Tip
+  const tipEl = document.createElement('div');
+  tipEl.className = 'tip';
+  tipEl.id = 'tip' + d.day;
+  tipEl.style.display = d.day === state.activeDay ? 'block' : 'none';
+  tipEl.textContent = d.tip;
+  cardsEl.appendChild(tipEl);
+
+  // Water tracker
+  const waterEl = document.createElement('div');
+  waterEl.className = 'water-tracker';
+  waterEl.id = 'water' + d.day;
+  waterEl.style.display = d.day === state.activeDay ? 'block' : 'none';
+  let dots = '';
+  for(let w=0;w<8;w++){
+    const wKey = d.day+'-w'+w;
+    const filled = (state.water[wKey]) ? 'filled' : '';
+    dots += `<div class="water-dot ${filled}" onclick="toggleWater('${wKey}',this)">${(w+1)*375>1000?((w+1)*0.375).toFixed(1)+'L':((w+1)*375)+'ml'}</div>`;
+  }
+  waterEl.innerHTML = `<h3>Water (target 3L)</h3><div class="water-dots">${dots}</div>`;
+  cardsEl.appendChild(waterEl);
+});
+
+function switchDay(day){
+  state.activeDay = day; save();
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', parseInt(t.dataset.day) === day);
+  });
+  document.querySelectorAll('.day-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('day'+day).classList.add('active');
+  plan.forEach(d => {
+    ['ex','tip','water'].forEach(prefix => {
+      const el = document.getElementById(prefix + d.day);
+      if(el) el.style.display = d.day === day ? 'block' : 'none';
+    });
+  });
+  highlightCurrentMeal();
+}
+
+function toggleMeal(key, checked){state.meals[key]=checked;save();updateProgress();}
+function toggleExercise(key, checked){state.exercises[key]=checked;save();updateProgress();}
+function toggleWater(key, el){
+  state.water[key] = !state.water[key];
+  el.classList.toggle('filled');
+  save();
+}
+
+function logWeight(){
+  const w = parseFloat(document.getElementById('weightIn').value);
+  if(isNaN(w) || w < 30 || w > 200) return alert('Enter a valid weight');
+  state.weights[state.activeDay] = w;
+  if(!state.weights.start) state.weights.start = w;
+  save();
+  document.getElementById('weightIn').value = '';
+  updateStats();
+}
+
+function updateStats(){
+  const start = state.weights.start;
+  if(start) document.getElementById('startW').textContent = start.toFixed(1);
+  // find latest weight
+  let latest = start;
+  for(let i=1;i<=15;i++) if(state.weights[i]) latest = state.weights[i];
+  if(latest) document.getElementById('currentW').textContent = latest.toFixed(1);
+  if(start && latest) document.getElementById('lostW').textContent = (start - latest).toFixed(1);
+}
+
+function updateProgress(){
+  let daysCompleted = 0;
+  for(let d=1;d<=15;d++){
+    const dayData = plan[d-1];
+    let allMeals = true;
+    dayData.meals.forEach((m,mi) => { if(!state.meals[d+'-'+mi]) allMeals = false; });
+    const exDone = state.exercises['ex-'+d];
+    if(allMeals && exDone) {
+      daysCompleted++;
+      document.querySelectorAll('.tab')[d-1].classList.add('completed');
+    } else {
+      document.querySelectorAll('.tab')[d-1].classList.remove('completed');
+    }
+  }
+  const pct = Math.round((daysCompleted/15)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = daysCompleted + ' of 15 days completed';
+}
+
+updateStats();
+updateProgress();
+
+// Auto-detect current meal based on time and scroll to it
+function getCurrentMealIndex() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 10) return 0;       // Breakfast: 5am-10am
+  if (h >= 10 && h < 12) return 1;      // Snack: 10am-12pm
+  if (h >= 12 && h < 15) return 2;      // Lunch: 12pm-3pm
+  if (h >= 15 && h < 17) return 3;      // Dinner prep starts: 3pm-5pm (show dinner to prep ahead)
+  if (h >= 17 && h < 20) return 3;      // Dinner: 5pm-8pm
+  if (h >= 20 || h < 5) return 4;       // Evening: 8pm-5am
+  return 0;
+}
+
+function getMealLabel() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 10) return "Prepare Now";
+  if (h >= 10 && h < 12) return "Snack Time";
+  if (h >= 12 && h < 15) return "Prepare Now";
+  if (h >= 15 && h < 17) return "Prep Ahead";
+  if (h >= 17 && h < 20) return "Prepare Now";
+  if (h >= 20 || h < 5) return "Now";
+  return "Prepare Now";
+}
+
+function highlightCurrentMeal() {
+  // Clear previous highlights
+  document.querySelectorAll('.meal.current-meal').forEach(el => el.classList.remove('current-meal'));
+  document.querySelectorAll('.now-banner').forEach(el => el.remove());
+
+  const mi = getCurrentMealIndex();
+  const day = state.activeDay;
+  const mealEl = document.getElementById('meal-' + day + '-' + mi);
+
+  if (mealEl) {
+    mealEl.classList.add('current-meal');
+    const banner = document.createElement('div');
+    banner.className = 'now-banner';
+    banner.innerHTML = `<span class="pulse"></span> ${getMealLabel()}`;
+    mealEl.insertBefore(banner, mealEl.firstChild);
+
+    // Scroll to the meal after a short delay for DOM to settle
+    setTimeout(() => {
+      mealEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  }
+}
+
+highlightCurrentMeal();
+// Refresh highlight every 5 minutes in case meal period changes
+setInterval(highlightCurrentMeal, 5 * 60 * 1000);
+</script>
+</body>
+</html>
